@@ -7,7 +7,7 @@
 //   links     → the BOARD and ASSESSMENT service bindings or, on a platform without bindings, HTTPS with LINK_SECRET
 //               (lib/platform/links.js)
 // The same handler runs on Node with SQLite (src/node.js, lib/platform/node.js): env is the platform (development plan ID.3).
-import { whoIs, handleAuth, gate, markDemo } from '../lib/identity/session.js';
+import { whoIs, handleAuth, gate, markDemo, demoViewer, viewerRefusal } from '../lib/identity/session.js';
 import { serviceLink, handleLink } from '../lib/platform/links.js';
 import { statusForService } from './status.js';
 import { d1Store } from '../lib/store/d1.js';
@@ -120,6 +120,10 @@ export default {
     if (link) return link;
 
     const who = await whoIs(request, env);
+    // The open demo is view-only: a viewer changes nothing, sees no administration and causes no email.
+    const refused = await viewerRefusal(request, env);
+    if (refused) return refused;
+    const viewer = await demoViewer(request, env);
     if (!env.DB && (who.email || who.service)) return json({ error: 'The database is not connected to this site yet.' }, 503);
     // The AI Use Assessment app's service token may read the issued calibration set, and nothing else. Kept for one release
     // while the service binding (src/service.js) takes over; then this path and CALIBRATION_CLIENT_ID can go.
@@ -135,9 +139,9 @@ export default {
     try {
       const r = await handle({
         method: request.method, path: url.pathname, email: who.email, text: () => request.text(),
-        demoAdmins: demoAdmins(env),
+        demoAdmins: viewer ? [] : demoAdmins(env),
         firstAdmins: String(env.FIRST_ADMINS || '').split(',').map(e => e.trim().toLowerCase()).filter(Boolean),
-        site: env.SITE_LABEL || '', origin: siteUrl(env, request), sender: emailSender(env), defer: p => ctx.waitUntil(p),
+        site: env.SITE_LABEL || '', origin: siteUrl(env, request), sender: viewer ? null : emailSender(env), defer: p => ctx.waitUntil(p),
         // The jurisdiction and sector this deployment starts in (set at install); a new engagement starts on their pack.
         defaults: { jurisdiction: String(env.DEFAULT_JURISDICTION || 'AU').toUpperCase(), sector: env.DEFAULT_SECTOR || '' },
         readDirections: directionsReader(env), readFeedback: feedbackReader(env),

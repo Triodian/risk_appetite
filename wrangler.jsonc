@@ -44,7 +44,7 @@
   // directions file can be loaded instead.
   // The in-use feed (task 3.7) comes from the AI Use Assessment app's AssessmentService entrypoint the same way.
   "services": [{ "binding": "BOARD", "service": "board-direction", "entrypoint": "BoardService" }, { "binding": "ASSESSMENT", "service": "use-assessment", "entrypoint": "AssessmentService" }],
-  "vars": { "SUITE_DEMO": "on", "SUITE_COOKIE_DOMAIN": "triodian.com", "SUITE_SESSION_COOKIE": "tri_suite", "DEMO_ADMINS": "demo@triodian.com", "NOTIFY_FROM": "notifications@triodian.com", "NOTIFY_SENDING": "on" },
+  "vars": { "SUITE_DEMO": "on", "DEMO_OPEN": "on", "DEMO_DEFAULT_EXAMPLE": "insurance", "SUITE_COOKIE_DOMAIN": "triodian.com", "SUITE_SESSION_COOKIE": "tri_suite", "DEMO_ADMINS": "demo@triodian.com", "NOTIFY_FROM": "notifications@triodian.com", "NOTIFY_SENDING": "on" },
 
   // Test copy of the site: risk-appetite-test.triodian.com, with its own database.
   // Deployed with `npx wrangler deploy --env test` (see docs/test-site.md).
@@ -59,7 +59,7 @@
         { "binding": "IDENTITY", "database_name": "triodian-identity-test-db", "database_id": "4d7591a1-bcb7-4514-b726-f0621d7de25a" }
       ],
       "services": [{ "binding": "BOARD", "service": "board-direction-test", "entrypoint": "BoardService" }, { "binding": "ASSESSMENT", "service": "use-assessment-test", "entrypoint": "AssessmentService" }],
-      "vars": { "SUITE_DEMO": "on", "SUITE_COOKIE_DOMAIN": "triodian.com", "SUITE_SESSION_COOKIE": "tri_suite_test", "DEMO_ADMINS": "demo@triodian.com", "SITE_LABEL": "Test site", "SITE_URL": "https://risk-appetite-test.triodian.com", "NOTIFY_FROM": "notifications@triodian.com", "NOTIFY_SENDING": "on" },
+      "vars": { "SUITE_DEMO": "on", "DEMO_OPEN": "on", "DEMO_DEFAULT_EXAMPLE": "insurance", "SUITE_COOKIE_DOMAIN": "triodian.com", "SUITE_SESSION_COOKIE": "tri_suite_test", "DEMO_ADMINS": "demo@triodian.com", "SITE_LABEL": "Test site", "SITE_URL": "https://risk-appetite-test.triodian.com", "NOTIFY_FROM": "notifications@triodian.com", "NOTIFY_SENDING": "on" },
       "send_email": [{ "name": "EMAIL" }],
       "triggers": { "crons": ["0 21 * * *"] },
       "observability": { "enabled": true }
